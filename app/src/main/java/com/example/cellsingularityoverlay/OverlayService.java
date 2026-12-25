@@ -58,6 +58,13 @@ public class OverlayService extends Service {
         b.setOnClickListener(v -> action.run());
     }
 
+    private void showOverlayDialog(AlertDialog dialog) {
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+        }
+        dialog.show();
+    }
+
     private void editLocalResource(String title, String key) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
@@ -79,38 +86,30 @@ public class OverlayService extends Service {
         showOverlayDialog(dialog);
     }
 
-    private void showOverlayDialog(AlertDialog dialog) {
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
-        }
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
-        }
-    }
-
     private void chooseMultiplier() {
         final String[] choices = {"×1", "×2", "×5", "×10"};
         final int[] values = {1, 2, 5, 10};
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle("资源倍率 · 本地计算")
             .setItems(choices, (d, which) -> {
                 prefs.edit().putInt("multiplier", values[which]).apply();
                 Toast.makeText(this, "本地计算倍率已设为 ×" + values[which] +
                     "（不会改变游戏资源）", Toast.LENGTH_LONG).show();
-            }).setNegativeButton("取消", null).show();
+            }).setNegativeButton("取消", null).create();
+        showOverlayDialog(dialog);
     }
 
     private void chooseSpeed() {
         final String[] choices = {"×1（默认）", "×2", "×5"};
         final int[] values = {1, 2, 5};
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle("进化加速 · 面板预设")
             .setMessage("这里只保存你选择的预设，不会改变游戏运行速度。")
             .setItems(choices, (d, which) -> {
                 prefs.edit().putInt("speed_preset", values[which]).apply();
                 Toast.makeText(this, "已保存面板预设 ×" + values[which], Toast.LENGTH_SHORT).show();
-            }).setNegativeButton("取消", null).show();
+            }).setNegativeButton("取消", null).create();
+        showOverlayDialog(dialog);
     }
 
     private void toggleAutoBuy(TextView button) {
@@ -122,13 +121,14 @@ public class OverlayService extends Service {
     }
 
     private void showCompatibility() {
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle("游戏数据接口检测")
             .setMessage("检测结果：尚未发现本项目可合法调用的官方游戏数据接口。\n\n" +
                 "当前可用：本地资源数值记录、倍率计算预设、加速预设和自动购买开关。\n\n" +
                 "这些设置不会修改 Google Play 官方版的游戏进度、资源或存档。")
             .setPositiveButton("知道了", null)
-            .show();
+            .create();
+        showOverlayDialog(dialog);
     }
 
     private void buildPanel() {
