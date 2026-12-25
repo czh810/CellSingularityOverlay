@@ -2,9 +2,12 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <application
         android:theme="@android:style/Theme.Material.NoActionBar"
-        android:label="Cell 悬浮面板"
+        android:label="Cell MOD 管理器"
         android:allowBackup="false"
         android:supportsRtl="true">
+        <activity
+            android:name=".SaveEditorActivity"
+            android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
