@@ -5,6 +5,7 @@ name: Build Android APK
   push:
     branches:
       - main
+      - feature/local-resource-controls
 
 jobs:
   build:
