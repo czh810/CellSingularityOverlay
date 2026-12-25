@@ -197,10 +197,18 @@ public class SaveEditorActivity extends Activity {
                         byte[] text=input.getText().toString().getBytes(StandardCharsets.UTF_8);
                         ByteArrayOutputStream out=new ByteArrayOutputStream();out.write(encodeVarint(text.length));out.write(text);replacement=out.toByteArray();
                     }else{
-                        double value=Double.parseDouble(input.getText().toString().trim());
-                        if(!Double.isFinite(value))throw new IllegalArgumentException("数值必须有限");
-                        double mant=value;long exp=0;
-                        if(mant!=0){while(Math.abs(mant)>=10){mant/=10;exp++;}while(Math.abs(mant)<1){mant*=10;exp--;}}
+                        String raw=input.getText().toString().trim().toLowerCase(Locale.ROOT);
+                        String[] parts=raw.split("e", -1);
+                        if(parts.length>2)throw new IllegalArgumentException("数值格式错误");
+                        double mant=Double.parseDouble(parts[0]);
+                        if(!Double.isFinite(mant))throw new IllegalArgumentException("尾数必须是有限数值");
+                        long exp=parts.length==2?Long.parseLong(parts[1]):0L;
+                        if(Math.abs(exp)>1000000L)throw new IllegalArgumentException("指数超出安全范围");
+                        if(mant==0){exp=0;}
+                        else{
+                            while(Math.abs(mant)>=10.0){mant/=10.0;exp=Math.addExact(exp,1L);}
+                            while(Math.abs(mant)<1.0){mant*=10.0;exp=Math.subtractExact(exp,1L);}
+                        }
                         ByteBuffer b=ByteBuffer.allocate(16).order(ByteOrder.LITTLE_ENDIAN);b.putDouble(mant);b.putLong(exp);replacement=b.array();
                     }
                     byte[] next=new byte[working.length-(current.end-current.start)+replacement.length];
