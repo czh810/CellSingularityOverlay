@@ -1,21 +1,27 @@
-# Cell to Singularity 悬浮窗原型
+# Cell to Singularity MOD 管理器（Android 原型）
 
-这是一个 Android Studio 项目源码，不是已经编译好的 APK。
+这是一个 Android Studio 项目源码，不是已编译好的 APK。
 
 ## 当前实现
-- 申请 Android 悬浮窗权限
-- 启动/关闭悬浮窗
-- 深色科技风面板，可拖动
-- 提供熵、信息、基因、倍率、加速、自动购买等演示入口
+- 原有可拖动悬浮窗面板
+- 独立存档编辑器入口
+- 通过 Android 系统文件选择器导入用户主动选择的存档文件
+- 解析可识别的变量记录并支持关键词筛选
+- 支持编辑识别到的变量，并导出为新副本
+- 导出时不覆盖导入的原文件
 
-## 重要说明
-当前按钮只显示“尚未连接游戏数据”的提示，不会修改《Cell to Singularity》的资源、存档或游戏进程。Google Play 官方版的实际数据修改需要针对游戏版本进行兼容性研究；本原型没有实现绕过保护、注入或修改游戏存档的功能。
+## 重要限制
+- Android 应用沙箱不允许本应用直接读取 Google Play 游戏的私有目录；无 Root 时必须由用户通过系统文件选择器提供可访问的文件。
+- 当前工具不会注入游戏进程，也不是游戏内置 MOD 菜单。
+- 导出的存档副本是否能被游戏识别，取决于游戏版本、存档格式及游戏自身的完整性校验。尚未在真实 Android 游戏存档上验证。
+- 编辑前请在游戏内保留云端同步状态，并单独备份原始存档。不要把唯一存档交给实验性工具。
+- 不提供绕过服务器校验、付费验证或反作弊的功能。
 
 ## 构建
-1. 用 Android Studio 打开本文件夹。
-2. 安装 Android SDK 36 和 JDK 17。
+1. 用 Android Studio 打开项目文件夹。
+2. 安装 Android SDK 36 和兼容的 JDK。
 3. 等待 Gradle 同步。
 4. 选择 Build > Build Bundle(s) / APK(s) > Build APK(s)。
-5. 在手机上安装生成的 APK。首次使用时，在系统设置中授予“显示在其他应用上层”权限。
+5. 在手机上安装生成的 APK。
 
-若 Android Studio 提示 Gradle/Android Gradle Plugin 版本不兼容，请按 Android Studio 的提示升级 Gradle Wrapper 和 Android Gradle Plugin。
+GitHub Actions 会在推送到 main 或 feature/local-resource-controls 分支时尝试构建 APK。
