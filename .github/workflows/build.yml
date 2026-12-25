@@ -1,56 +1,50 @@
 name: Build Android APK
 
 on:
-workflow_dispatch:
-push:
-branches:
-- main
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
-build:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout
-    uses: actions/checkout@v4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
 
-  - name: Setup Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: '21'
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
 
-  - name: Setup Android SDK
-    uses: android-actions/setup-android@v4
-    with:
-      packages: platform-tools
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
-  - name: Setup Gradle
-    uses: gradle/actions/setup-gradle@v4
-    with:
-      gradle-version: '8.13'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
 
-  - name: Install Android SDK
-    run: |
-      sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
+      - name: Install SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-  - name: Locate and Build APK
-    run: |
-      PROJECT_DIR="$(dirname "$(find . -type f -name settings.gradle -print -quit)")"
-      echo "Project directory: $PROJECT_DIR"
+      - name: Locate Project
+        run: |
+          echo "Checking project files:"
+          find . -maxdepth 4 -name settings.gradle
 
-      if [ ! -f "$PROJECT_DIR/app/build.gradle" ]; then
-        echo "Android project not found"
-        find . -maxdepth 4 -type f
-        exit 1
-      fi
+      - name: Build APK
+        run: |
+          PROJECT_DIR="$(dirname "$(find . -name settings.gradle -print -quit)")"
+          cd "$PROJECT_DIR"
+          gradle assembleDebug --no-daemon
 
-      cd "$PROJECT_DIR"
-      gradle assembleDebug --no-daemon
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: CellSingularity-APK
-      path: '**/app/build/outputs/apk/debug/app-debug.apk'
-      if-no-files-found: error
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CellSingularity-APK
+          path: '**/app/build/outputs/apk/debug/app-debug.apk'
+          if-no-files-found: error
