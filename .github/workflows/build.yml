@@ -33,11 +33,29 @@ jobs:
         run: |
           sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build APK
-        run: gradle assembleDebug --no-daemon
+      - - name: Build APK
+  run: |
+    echo "Searching Android project..."
+
+    PROJECT_DIR=$(dirname "$(find . -type f -name settings.gradle -print -quit)")
+
+    if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+      PROJECT_DIR="."
+    fi
+
+    echo "Project directory: $PROJECT_DIR"
+
+    if [ ! -f "$PROJECT_DIR/build.gradle" ]; then
+      echo "Cannot find build.gradle"
+      find . -maxdepth 4 -type f
+      exit 1
+    fi
+
+    cd "$PROJECT_DIR"
+    gradle assembleDebug --no-daemon
 
       - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: CellSingularity-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+  uses: actions/upload-artifact@v4
+  with:
+    name: CellSingularity-APK
+    path: '**/app/build/outputs/apk/debug/app-debug.apk'
