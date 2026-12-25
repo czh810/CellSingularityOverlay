@@ -21,18 +21,23 @@ public class MainActivity extends Activity {
         box.setBackgroundColor(0xFF10151F);
 
         TextView title = new TextView(this);
-        title.setText("CELL  //  悬浮修改器原型");
+        title.setText("CELL  //  MOD 管理器");
         title.setTextColor(0xFF70E7FF);
         title.setTextSize(22);
         title.setPadding(0, 0, 0, 24);
         box.addView(title);
 
         TextView note = new TextView(this);
-        note.setText("当前版本为界面原型：可显示悬浮窗和交互菜单；资源数值、倍率及自动购买尚未接入游戏。");
+        note.setText("独立存档工具：导入可访问的存档、查看变量、编辑并导出副本。不会直接访问游戏私有目录或注入游戏进程。");
         note.setTextColor(0xFFE2E8F0);
         note.setTextSize(15);
         note.setPadding(0, 0, 0, 24);
         box.addView(note);
+
+        Button editor = new Button(this);
+        editor.setText("打开存档编辑器");
+        editor.setOnClickListener(v -> startActivity(new Intent(this, SaveEditorActivity.class)));
+        box.addView(editor);
 
         Button permission = new Button(this);
         permission.setText("授予悬浮窗权限");
